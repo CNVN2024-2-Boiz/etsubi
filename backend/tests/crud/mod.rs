@@ -1,10 +1,13 @@
+pub mod auth_mail;
 pub mod bookmark;
 pub mod comment;
 pub mod follow;
 pub mod notification;
 pub mod notification_fanout;
 pub mod post;
+pub mod rate_limit;
 pub mod reaction;
+pub mod report;
 pub mod tag;
 pub mod translation;
 pub mod user;

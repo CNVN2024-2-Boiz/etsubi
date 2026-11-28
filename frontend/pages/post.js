@@ -9,6 +9,7 @@ import {
   isStaff, canModerateUser, isMutedNow, formatUntil, formatUntilFull, createStaffTag, createStatusBadge, createStaffBox,
   createStaffButton, createMenu, createMoreButton, modIcon, openConfirmDialog, openMuteDialog,
 } from '/components/moderation/moderation.js';
+import { openReportDialog } from '/components/report-dialog/report-dialog.js';
 import { getReactionSummary, getMyReaction, reactToPost, removeReaction, LIKE_EMOJI } from '/services/api/reactions.js';
 import { bookmarkPost, unbookmarkPost, isPostBookmarked } from '/services/api/bookmarks.js';
 import { followUser, unfollowUser, isFollowing, listFollowers } from '/services/api/follows.js';
@@ -66,6 +67,8 @@ let activeCommentEdit = null;
 // Khung trả lời độc lập với ô bình luận gốc và giữ lại khi danh sách vẽ lại.
 let activeReply = null;
 let replyDiscard = null;
+// Bộ công cụ chung cho ô bình luận, ô sửa bình luận và ô trả lời, để ba nơi giống nhau.
+const COMMENT_TOOLS = ['emoji', '|', 'bold', 'italic', 'underline', 'strikeThrough', '|', 'link', 'image', 'pin', '|', 'removeFormat'];
 let commentPlaceViews = [];
 
 /* ===== Tiện ích hiển thị ===== */
@@ -269,7 +272,8 @@ function createPostMenu() {
   const { post, viewer } = state;
   const staff = isStaff(viewer);
   const isAuthor = Boolean(viewer && viewer.id === post.author_id);
-  if ((!staff && !isAuthor) || state.deletedAt) {
+  // Khách chưa đăng nhập không có menu; bài đã xoá chỉ còn khối khôi phục cho staff.
+  if (!viewer || state.deletedAt) {
     return null;
   }
   const items = [];
@@ -281,14 +285,32 @@ function createPostMenu() {
       ? { icon: 'eye', label: t('Hiện lại bài viết'), onSelect: () => changePostStatus('published') }
       : { icon: 'eyeOff', label: t('Ẩn bài viết'), onSelect: () => changePostStatus('hidden') });
   }
-  items.push(post.comments_locked
-    ? { icon: 'unlock', label: t('Mở khoá bình luận'), onSelect: () => toggleCommentsLock(false) }
-    : { icon: 'lock', label: t('Khoá bình luận'), onSelect: () => toggleCommentsLock(true) });
-  items.push('divider', { icon: 'trash', label: t('Xoá bài viết…'), danger: true, onSelect: confirmDeletePost });
-  const header = staff ? { icon: 'shield', text: t('Kiểm duyệt bài viết') } : { text: t('Bài viết của bạn') };
+  if (staff || isAuthor) {
+    items.push(post.comments_locked
+      ? { icon: 'unlock', label: t('Mở khoá bình luận'), onSelect: () => toggleCommentsLock(false) }
+      : { icon: 'lock', label: t('Khoá bình luận'), onSelect: () => toggleCommentsLock(true) });
+  }
+  // Mọi người đã đăng nhập (kể cả staff) báo cáo được bài của người khác; email gửi về hộp thư kiểm duyệt.
+  if (!isAuthor) {
+    items.push({ icon: 'flag', label: t('Báo cáo bài viết…'), onSelect: reportPost });
+  }
+  if (staff || isAuthor) {
+    items.push('divider', { icon: 'trash', label: t('Xoá bài viết…'), danger: true, onSelect: confirmDeletePost });
+  }
+  const header = staff ? { icon: 'shield', text: t('Kiểm duyệt bài viết') } : isAuthor ? { text: t('Bài viết của bạn') } : null;
   const menu = createMenu(createMoreButton(t('Tuỳ chọn bài viết')), { header, items });
   menu.classList.add('post-author__menu');
   return menu;
+}
+
+/** Mở hộp thoại báo cáo bài viết, kèm tiêu đề và tác giả để người dùng chắc đúng bài. */
+function reportPost() {
+  const author = getAuthorLabel(state.author);
+  openReportDialog({
+    targetType: 'post',
+    targetId: state.post.id,
+    summary: '“' + state.post.title + '”' + (author ? ' · ' + author : ''),
+  });
 }
 
 /** Khối chỉ staff thấy ở đầu bài khi bài đang bị ẩn hoặc đã xoá; nội dung bài được làm mờ. */
@@ -519,9 +541,23 @@ function createCommentMenu(comment, author, text, note) {
         ? { icon: 'mute', label: t('Tắt tiếng người viết…'), onSelect: () => muteAuthor(author) }
         : { icon: 'mute', label: t('Tắt tiếng người viết…'), sub: t('Không thể với người cùng cấp hoặc cao hơn'), disabled: true });
   }
+  // Người đã đăng nhập báo cáo được bình luận của người khác (chưa bị xoá).
+  if (state.viewer && !own && !comment.is_deleted) {
+    items.push('divider', { icon: 'flag', label: t('Báo cáo bình luận…'), onSelect: () => reportComment(comment, author) });
+  }
   if (!items.length) return null;
   return createMenu(el('button', { type: 'button', className: 'post-comment__more', 'aria-label': t('Tuỳ chọn bình luận'),
     disabled: activeCommentEdit?.id === comment.id && activeCommentEdit.sending }, modIcon('moreVertical', 18)), { items });
+}
+
+/** Mở hộp thoại báo cáo bình luận, kèm tên người viết và 60 ký tự đầu của bình luận. */
+function reportComment(comment, author) {
+  const text = richToPlainText(comment.content);
+  openReportDialog({
+    targetType: 'comment',
+    targetId: comment.id,
+    summary: (author ? getAuthorLabel(author) + ' · ' : '') + '“' + text.slice(0, 60) + (text.length > 60 ? '…' : '') + '”',
+  });
 }
 
 /** Ẩn, hiện lại, xoá hoặc khôi phục một bình luận (staff), luôn qua hộp thoại xác nhận. */
@@ -663,7 +699,7 @@ function startCommentEdit(comment) {
   const save = el('button', { type: 'submit', className: 'btn btn--primary', disabled: true }, t('Lưu thay đổi'));
   const cancel = el('button', { type: 'button', className: 'btn btn--ghost' }, t('Huỷ'));
   const editor = createRichEditor({ label: t('Sửa bình luận'), allowLinks: true, counter: 'comment',
-    tools: ['emoji', '|', 'bold', 'italic', 'underline', 'strikeThrough', '|', 'link', 'image', 'pin', '|', 'removeFormat'],
+    tools: COMMENT_TOOLS,
     onChange: sync, onTool: tool });
   const placeBox = el('div', { className: 'rich-media' });
   editor.media.append(placeBox);
@@ -868,14 +904,37 @@ async function startReply(comment) {
   const status = el('p', { id: 'reply-error-' + comment.id, className: 'field__hint field__hint--error', role: 'alert' });
   const cancel = el('button', { type: 'button', className: 'btn btn--secondary btn--sm' }, t('Huỷ'));
   const send = el('button', { type: 'submit', className: 'btn btn--primary btn--sm', disabled: true }, t('Gửi trả lời'));
-  const editor = createRichEditor({ label, allowLinks: true, counter: 'comment', tools: [], onChange: sync });
+  const editor = createRichEditor({ label, allowLinks: true, counter: 'comment', tools: COMMENT_TOOLS, onChange: sync, onTool: replyTool });
+  // Địa điểm gắn kèm nằm dưới chữ như ô bình luận chính, gửi cùng toạ độ khi đăng.
+  let place = null;
+  const placeBox = el('div', { className: 'rich-media' });
+  editor.media.append(placeBox);
   editor.area.setAttribute('aria-labelledby', labelId);
   editor.area.setAttribute('aria-describedby', status.id);
+  // Nhãn nằm trong editor, cùng hàng với thanh công cụ; ô nhập ở dòng dưới.
+  editor.root.prepend(el('p', { className: 'post-comment-reply__label', id: labelId }, wrapJapanese(label)));
   const form = el('form', { id: 'reply-form-' + comment.id, className: 'post-comment-reply', novalidate: true },
-    el('p', { className: 'post-comment-reply__label', id: labelId }, wrapJapanese(label)),
     editor.root, status, el('div', { className: 'post-comment-reply__actions' }, cancel, send));
   const session = { id: comment.id, editor, form, initialHtml: '', sending: false };
   activeReply = session;
+
+  /** Hiện chip địa điểm đang gắn và đồng bộ trạng thái nút ghim. */
+  function renderReplyPlace() {
+    placeBox.replaceChildren(...(place ? [createPlaceChip(place, () => { place = null; renderReplyPlace(); })] : []));
+    editor.setToolPressed('pin', Boolean(place));
+  }
+
+  /** Nút ảnh chèn ảnh vào nội dung; nút ghim chọn địa điểm, giống ô bình luận chính. */
+  async function replyTool(tool) {
+    if (session.sending) return;
+    if (tool === 'image') {
+      const image = await openImageDialog();
+      if (image) editor.insertImage(image);
+    } else if (tool === 'pin') {
+      const picked = await pickPlace(place);
+      if (picked) { place = picked; renderReplyPlace(); }
+    }
+  }
 
   /** Chỉ có handle điền sẵn thì chưa gửi được; lỗi mất khi người dùng tiếp tục sửa. */
   function sync() {
@@ -903,7 +962,8 @@ async function startReply(comment) {
     try {
       if (!await ensureSignedIn()) return;
       const reply = await createComment(state.post.id, content, comment.id,
-        { postAuthorId: state.post.author_id, parentAuthorId: comment.user_id });
+        { postAuthorId: state.post.author_id, parentAuthorId: comment.user_id,
+          latitude: place?.latitude, longitude: place?.longitude });
       addComment(reply);
       closeReply(session);
       renderComments();
@@ -1186,7 +1246,7 @@ const commentInput = qs('[data-comment-input]');
 const commentSubmit = qs('[data-comment-submit]');
 const expandedComment = qs('[data-comment-expanded]');
 const commentEditor = createRichEditor({ label: t('Viết bình luận'), placeholder: t('Chia sẻ cảm nhận của bạn…'), allowLinks: true, counter: 'comment',
-  tools: ['emoji', '|', 'bold', 'italic', 'underline', 'strikeThrough', '|', 'link', 'image', 'pin', '|', 'removeFormat'],
+  tools: COMMENT_TOOLS,
   onChange: commentContentChanged, onTool: handleCommentTool });
 commentEditor.area.setAttribute('aria-describedby', 'comment-hint');
 const commentPlaceBox = el('div', { className: 'rich-media' });

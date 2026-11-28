@@ -257,8 +257,9 @@
   align-items: center;
   gap: var(--space-1);
   padding: var(--space-3) 0;
-  background: var(--color-red);
-  color: var(--color-band-text);
+  background: var(--color-band-bg);
+  border-bottom: 1px solid var(--color-card-border);
+  color: var(--color-text);
   font-size: 17px;
   font-weight: 700;
 }
@@ -586,8 +587,9 @@
   display: grid;
   gap: var(--space-2);
   padding: var(--profile-summary-padding);
-  background: var(--color-red);
-  color: var(--color-white);
+  background: var(--color-band-bg);
+  border-bottom: 1px solid var(--color-card-border);
+  color: var(--color-text);
 }
 
 /* Nhãn trên nền đỏ dùng màu sáng riêng từ frame để đủ tách biệt với tiêu đề. */
@@ -817,4 +819,34 @@
 /* Thuộc tính hidden luôn thắng các display trang này để nháp, lỗi và bảng ảnh không lộ khi đóng. */
 .profile-setup [hidden] {
   display: none;
+}
+
+/* ===== Khung đỏ cũ cho Đăng ký nâng cao và Cài đặt ===== */
+/* File này chỉ nạp ở hai trang trên: thẻ giữ viền 2px đỏ và dải tiêu đề đỏ như thiết kế gốc. */
+.page--register-advanced .card,
+.page--settings .card {
+  border: 2px solid var(--color-red-legacy);
+}
+
+/* Dải tiêu đề có cổng torii: nền đỏ, chữ hồng nhạt. */
+.profile-card__band {
+  border-bottom: 0;
+  background: var(--color-red-legacy);
+  color: var(--color-band-text-legacy);
+}
+
+/* Đầu thẻ tóm tắt hồ sơ: nền đỏ, chữ trắng, nhãn nhỏ hồng nhạt trong suốt. */
+.profile-summary__top {
+  border-bottom: 0;
+  background: var(--color-red-legacy);
+  color: var(--color-white);
+}
+
+.profile-summary__top .profile-eyebrow {
+  color: rgba(252, 227, 227, .8);
+}
+
+/* Hộp thoại "Thay đổi chưa lưu" của trang Cài đặt cũng giữ viền đỏ như các thẻ trên trang. */
+.page--settings .settings-leave-dialog {
+  border: 2px solid var(--color-red-legacy);
 }

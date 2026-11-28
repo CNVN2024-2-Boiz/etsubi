@@ -1,17 +1,13 @@
-## Mối quan hệ giữa Service và các Repository.
+## Quy tắc khi gọi các service
 
 ![](../assets/backend-calling-deps.drawio.png)
 
-## Các Service được gọi ra bên ngoài
+Các service sẽ gọi repository do nó liên kết với database, các service không gọi chéo nhau để dễ bảo trì. Bù lại thì mọi logic bị gom vào handler và sẽ khó xử lý một số trường hợp phức tạp.
 
-Service sẽ thông qua các helper bên dưới infrastructure để gọi đến bên cung cấp dịch vụ.
+## Những dịch vụ được sử dụng 
 
-![](../assets/external-calls-deps.drawio.png)
+- Email: Resend
 
-Hiện tại thì chưa có email với Oauth2 do chưa có đủ tài nguyên, sẽ làm sau.
+- Oauth2: Google
 
-## Quy tắc khi gọi các service
-
-Không xây thêm tầng application do quy mô chưa đủ lớn, mọi logic sau khi gọi service sẽ được xử lý tại handler.
-
-
+- Translation: Gemini / Deepseek

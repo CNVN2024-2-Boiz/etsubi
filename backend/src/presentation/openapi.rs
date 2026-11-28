@@ -5,7 +5,11 @@ use utoipa::{
 
 use crate::presentation::{
     dto::{
-        auth_dto::{LoginRequest, LoginResponse, RegisterRequest, RegisterResponse},
+        auth_dto::{
+            ConsentResponse, EmailRequest, EmailTokenRequest, LoginRequest, LoginResponse,
+            RegisterRequest, RegisterResponse,
+            ResetPasswordRequest,
+        },
         bookmark_dto::{BookmarkResponse, BookmarkStatusResponse},
         comment_dto::{
             CommentResponse, CreateCommentRequest, LockCommentsRequest, UpdateCommentRequest,
@@ -23,6 +27,7 @@ use crate::presentation::{
             UpdatePostStatusRequest,
         },
         reaction_dto::{ReactionResponse, ReactionSummaryItem, UpsertReactionRequest},
+        report_dto::CreateReportRequest,
         tag_dto::TagResponse,
         translation_dto::{CommentTranslationResponse, PostTranslationResponse},
         user_dto::{
@@ -33,6 +38,7 @@ use crate::presentation::{
     handlers::{
         auth_handler, bookmark_handler, comment_handler, follow_handler, health_handler,
         manage_handler, notification_handler, personal_handler, post_handler, reaction_handler,
+        report_handler,
         tag_handler, translation_handler, user_handler,
     },
 };
@@ -50,6 +56,11 @@ use crate::presentation::{
         auth_handler::register,
         auth_handler::login,
         auth_handler::logout,
+        auth_handler::verify_email,
+        auth_handler::resend_verification,
+        auth_handler::forgot_password,
+        auth_handler::reset_password,
+        auth_handler::list_my_consents,
 
         personal_handler::get_my_profile,
         personal_handler::update_my_profile,
@@ -100,6 +111,7 @@ use crate::presentation::{
 
         follow_handler::follow_user,
         follow_handler::unfollow_user,
+        report_handler::create_report,
         follow_handler::list_user_followers,
         follow_handler::list_user_following,
 
@@ -136,7 +148,7 @@ use crate::presentation::{
         notification_handler::delete_notification,
     ),
     components(schemas(
-        RegisterRequest, RegisterResponse,
+        RegisterRequest, RegisterResponse, EmailRequest, EmailTokenRequest, ResetPasswordRequest, ConsentResponse,
         LoginRequest, LoginResponse,
 
         GetUserResponse,
@@ -159,6 +171,8 @@ use crate::presentation::{
 
         ReactionResponse, ReactionSummaryItem, UpsertReactionRequest,
 
+        CreateReportRequest,
+
         CreateNotificationRequest, NotificationContextDto,
         CreateMentionNotificationsRequest, CreateMentionNotificationsResponse,
         NotificationResponse, UnreadCountResponse, MarkAllReadResponse, ListNotificationsQuery,
@@ -176,6 +190,7 @@ use crate::presentation::{
         (name = "bookmark",    description = "Bookmarks"),
         (name = "follow",      description = "Follow relationships"),
         (name = "reaction",    description = "Post reactions (emoji)"),
+        (name = "report",      description = "Violation reports (emailed to the moderation inbox)"),
         (name = "manage",      description = "Moderation endpoints"),
         (name = "notification", description = "Notifications"),
         (name = "translation", description = "Automatic translation (DeepSeek)"),

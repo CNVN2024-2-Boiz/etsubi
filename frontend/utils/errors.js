@@ -23,6 +23,37 @@ export function toVietnameseMessage(error) {
   if (/account (?:is|has been) banned/i.test(message)) {
     return t('Tài khoản của bạn đã bị khoá.');
   }
+  if (error?.data?.code === 'email_not_verified') {
+    return t('Bạn chưa xác nhận email nên chưa đăng nhập được.');
+  }
+  if (error?.data?.code === 'consent_required') {
+    return t('Bạn cần đồng ý Điều khoản sử dụng và Chính sách quyền riêng tư để tạo tài khoản.');
+  }
+  if (error?.data?.code === 'invalid_link') {
+    return t('Liên kết không hợp lệ hoặc đã hết hạn.');
+  }
+  // Chống spam khi đăng bài, bình luận: máy chủ trả số giây phải chờ trong data.retry_after.
+  if (error?.data?.code === 'rate_limited') {
+    const seconds = Number(error.data.retry_after) || 0;
+    if (seconds > 90) {
+      return t('Bạn đăng quá nhiều trong một giờ, vui lòng thử lại sau {minutes} phút.', { minutes: Math.ceil(seconds / 60) });
+    }
+    return t('Bạn đăng hơi nhanh, vui lòng chờ {seconds} giây rồi gửi lại.', { seconds: Math.max(1, seconds) });
+  }
+  // Lỗi của Báo cáo vi phạm (POST /reports): máy chủ trả mã ổn định trong data.code.
+  const reportMessages = {
+    invalid_target: t('Không báo cáo được loại nội dung này.'),
+    invalid_reason: t('Lý do báo cáo không hợp lệ, hãy chọn lại.'),
+    details_required: t('Hãy mô tả thêm khi chọn "Lý do khác".'),
+    details_too_long: t('Mô tả tối đa 1000 ký tự.'),
+    target_not_found: t('Nội dung này không còn tồn tại.'),
+    cannot_report_self: t('Bạn không thể báo cáo chính mình.'),
+    report_cooldown: t('Bạn vừa báo cáo nội dung này, vui lòng chờ 10 phút.'),
+    report_limit: t('Bạn đã gửi quá nhiều báo cáo trong một giờ, vui lòng thử lại sau.'),
+  };
+  if (reportMessages[error?.data?.code]) {
+    return reportMessages[error.data.code];
+  }
   // Máy chủ nói cả email và username thì không suy đoán trường trùng.
   if (error?.status === 409 && /email/i.test(message) && /username/i.test(message)) {
     return t('Email hoặc @tên người dùng đã được dùng.');
@@ -102,6 +133,11 @@ export function translationErrorMessage(error) {
  */
 export function fieldForError(error) {
   const message = error?.message || '';
+  // Lỗi có mã riêng (chưa xác nhận email, thiếu đồng ý, link hỏng) là lỗi chung của form,
+  // dù câu tiếng Anh có chữ "email" hay "password".
+  if (['email_not_verified', 'consent_required', 'invalid_link', 'already_verified'].includes(error?.data?.code)) {
+    return null;
+  }
   // Sai thông tin đăng nhập không tiết lộ riêng email hay mật khẩu bị sai.
   if (/invalid credentials/i.test(message)) {
     return null;

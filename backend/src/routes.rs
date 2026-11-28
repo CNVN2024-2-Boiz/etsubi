@@ -1,4 +1,4 @@
-use crate::infrastructure::middleware::auth;
+use crate::infrastructure::middleware::{auth, log_server_errors};
 use crate::presentation;
 use actix_web::{middleware, web};
 
@@ -6,6 +6,10 @@ pub fn public(cfg: &mut web::ServiceConfig) {
     cfg.service(presentation::handlers::health_handler::health);
     cfg.service(presentation::handlers::auth_handler::register);
     cfg.service(presentation::handlers::auth_handler::login);
+    cfg.service(presentation::handlers::auth_handler::verify_email);
+    cfg.service(presentation::handlers::auth_handler::resend_verification);
+    cfg.service(presentation::handlers::auth_handler::forgot_password);
+    cfg.service(presentation::handlers::auth_handler::reset_password);
 
     cfg.service(presentation::handlers::user_handler::get_user);
 
@@ -35,6 +39,7 @@ pub fn public(cfg: &mut web::ServiceConfig) {
 
 pub fn protected(cfg: &mut web::ServiceConfig) {
     cfg.service(presentation::handlers::auth_handler::logout);
+    cfg.service(presentation::handlers::auth_handler::list_my_consents);
 
     cfg.service(presentation::handlers::personal_handler::get_my_profile);
     cfg.service(presentation::handlers::personal_handler::update_my_profile);
@@ -82,6 +87,8 @@ pub fn protected(cfg: &mut web::ServiceConfig) {
     cfg.service(presentation::handlers::follow_handler::follow_user);
     cfg.service(presentation::handlers::follow_handler::unfollow_user);
 
+    cfg.service(presentation::handlers::report_handler::create_report);
+
     cfg.service(presentation::handlers::manage_handler::update_user_status);
     cfg.service(presentation::handlers::manage_handler::update_user_role);
     cfg.service(presentation::handlers::manage_handler::mute_user);
@@ -107,7 +114,11 @@ pub fn protected(cfg: &mut web::ServiceConfig) {
 
 pub fn configure(cfg: &mut web::ServiceConfig) {
     cfg.service(
-        web::scope("/api/v1").configure(public).service(
+        // Mọi lỗi 5xx trong API được ghi log kèm nguyên nhân (xem log_server_errors).
+        web::scope("/api/v1")
+            .wrap(middleware::from_fn(log_server_errors))
+            .configure(public)
+            .service(
             web::scope("")
                 .wrap(middleware::from_fn(auth))
                 .configure(protected),
