@@ -16,3 +16,5 @@ Sau khi thành công thì ta mở [link](http://localhost:21432/swagger-ui/) đ�
 > Lưu ý là các hướng dẫn trên chỉ chạy E2E, ở đây ta không chạy riêng từng cái. 
 
 Trong file docker-compose.yml và Dockerfile của mã nguồn, ta sẽ thấy có thiết lập cho DB và BE, song việc chạy thủ công có thể khiến cho hai tiến trình cùng ghi vào DB đồng thời gây khó khăn cho debug nên sẽ không được đề cập đến.
+
+[Github](https://github.com/doyouwantto2/OSC)
