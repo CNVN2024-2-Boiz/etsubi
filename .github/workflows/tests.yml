@@ -1,0 +1,89 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  DATABASE_URL: postgres://etsubi:secret@127.0.0.1:5432/etsubi
+  DATABASE_NAME: etsubi
+  DATABASE_USER: etsubi
+  DATABASE_PASSWORD: secret
+  DATABASE_PORT: '5432'
+  JWT_KEY: ci-test-key
+  OAUTH_CLIENT_ID: ci
+  OAUTH_CLIENT_SECRET: ci
+  OAUTH_REDIRECT_URI: http://localhost:11432/api/v1/auth/oauth/callback
+  OAUTH_ISSUER_URL: https://accounts.google.com
+
+jobs:
+  test:
+    name: cargo test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: etsubi
+          POSTGRES_PASSWORD: secret
+          POSTGRES_DB: etsubi
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U etsubi -d etsubi"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libpq-dev libssl-dev clang cmake postgresql-client
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
+
+      - name: Apply migrations
+        env:
+          PGPASSWORD: secret
+        run: |
+          for dir in $(ls -d migrations/*/ | sort); do
+            echo "applying $dir"
+            psql -h 127.0.0.1 -p 5432 -U etsubi -d etsubi \
+              -v ON_ERROR_STOP=1 -q -f "${dir}up.sql"
+          done
+
+      - name: Run tests
+        run: cargo test --all-targets --locked
