@@ -41,10 +41,8 @@ const MIN_PASSWORD_LEN: usize = 8;
 const MAX_DISPLAYNAME_CHARS: usize = 50;
 const VALID_LANGUAGES: &[&str] = &["vi", "en", "ja"];
 
-/// Link xác nhận email dùng được trong 24 giờ, link đặt lại mật khẩu trong 30 phút.
 const VERIFY_LINK_MINUTES: i64 = 24 * 60;
 const RESET_LINK_MINUTES: i64 = 30;
-/// Mỗi địa chỉ chỉ nhận một mail cùng loại mỗi 60 giây (chống spam hộp thư người khác).
 const MAIL_COOLDOWN: Duration = Duration::from_secs(60);
 
 pub struct AuthService {
@@ -77,7 +75,6 @@ impl AuthService {
         }
     }
 
-    /// true nếu được gửi mail loại `kind` tới `email` lúc này (và ghi lại thời điểm gửi).
     fn mail_allowed(&self, email: &str, kind: &'static str) -> bool {
         let Ok(mut map) = self.last_mail.lock() else {
             return true;
@@ -127,6 +124,7 @@ impl AuthService {
         ));
     }
 
+    #[warn(clippy::too_many_arguments)]
     pub fn register(
         &self,
         username: &str,
@@ -137,7 +135,6 @@ impl AuthService {
         password: &str,
         consent: ConsentInput,
     ) -> Result<User, AuthError> {
-        // Hai ô đồng ý ở trang đăng ký là bắt buộc (Luật 91/2025/QH15).
         if !consent.accept_terms || !consent.accept_privacy {
             return Err(AuthError::ConsentRequired);
         }
@@ -194,7 +191,6 @@ impl AuthService {
             avatar_url: None,
             bio: None,
             role: "user".into(),
-            // Chưa bấm link trong mail thì chưa đăng nhập được.
             status: "pending".into(),
             created_at: now,
             updated_at: now,
@@ -314,7 +310,6 @@ impl AuthService {
         Ok(())
     }
 
-    /// Bấm link xác nhận: tài khoản 'pending' chuyển sang 'active' và đăng nhập luôn.
     pub fn verify_email(&self, token: &str) -> Result<(User, String), AuthError> {
         let claims = verify_email_token(token, EMAIL_VERIFY, &self.jwt_key)
             .map_err(|_| AuthError::InvalidLink)?;
@@ -349,7 +344,6 @@ impl AuthService {
         Ok((user, token))
     }
 
-    /// Gửi lại mail xác nhận. Luôn trả Ok để không lộ email nào đã đăng ký.
     pub fn resend_verification(&self, email: &str) -> Result<(), AuthError> {
         let Some(user) = self.user_repo.find_by_email(email.trim())? else {
             return Ok(());
@@ -366,7 +360,6 @@ impl AuthService {
         self.send_verification(&user, granted_at)
     }
 
-    /// Quên mật khẩu: gửi link đặt lại. Luôn trả Ok để không lộ email nào đã đăng ký.
     pub fn forgot_password(&self, email: &str) -> Result<(), AuthError> {
         let Some(user) = self.user_repo.find_by_email(email.trim())? else {
             return Ok(());
@@ -392,9 +385,6 @@ impl AuthService {
         Ok(())
     }
 
-    /// Đặt mật khẩu mới từ link trong mail. Đổi xong thì token_version tăng nên link
-    /// này và mọi phiên đăng nhập cũ hết hiệu lực. Tài khoản 'pending' cũng được kích hoạt
-    /// vì người dùng đã chứng minh mở được hộp thư.
     pub fn reset_password(&self, token: &str, new_password: &str) -> Result<(), AuthError> {
         let claims = verify_email_token(token, PASSWORD_RESET, &self.jwt_key)
             .map_err(|_| AuthError::InvalidLink)?;

@@ -57,7 +57,6 @@ impl ResponseError for PostError {
 
             PostError::Forbidden | PostError::HiddenCannotEdit => StatusCode::FORBIDDEN,
 
-            // 409 thay vì 429: client.js tự gửi lại mọi lỗi 429, không hợp với lỗi chống spam.
             PostError::RateLimited { .. } => StatusCode::CONFLICT,
 
             PostError::Internal(_) => StatusCode::INTERNAL_SERVER_ERROR,

@@ -12,6 +12,8 @@ use crate::{
 
 const MAX_EMOJI_CHARS: usize = 32;
 
+const ALLOWED_EMOJIS: [&str; 1] = ["\u{2764}\u{FE0F}"];
+
 pub struct ReactionService {
     reaction_repo: Arc<dyn ReactionRepository>,
     post_repo: Arc<dyn PostRepository>,
@@ -47,6 +49,9 @@ impl ReactionService {
         }
         if emoji.chars().count() > MAX_EMOJI_CHARS {
             return Err(ReactionError::EmojiTooLong);
+        }
+        if !ALLOWED_EMOJIS.contains(&emoji) {
+            return Err(ReactionError::InvalidEmoji);
         }
 
         self.ensure_post_available(post_id)?;
