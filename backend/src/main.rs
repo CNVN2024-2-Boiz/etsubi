@@ -24,7 +24,7 @@ async fn main() -> std::io::Result<()> {
     HttpServer::new(move || {
         App::new()
             .app_data(state.clone())
-            .wrap(Logger::default())
+            .wrap(Logger::default().exclude("/api/v1/auth/oauth/callback"))
             .wrap(Governor::new(&rate_limiter))
             .wrap(cors::build(&origins))
             .service(

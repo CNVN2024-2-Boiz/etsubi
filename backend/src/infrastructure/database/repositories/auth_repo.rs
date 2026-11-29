@@ -67,6 +67,16 @@ impl AuthRepository for PostgresAuthRepo {
         })
     }
 
+    fn find_oauth(&self, provider: &str, subject: &str) -> Result<Option<User>> {
+        let mut conn = self.pool.get()?;
+        Ok(users::table
+            .filter(users::oauth_provider.eq(provider))
+            .filter(users::oauth_subject.eq(subject))
+            .select(User::as_select())
+            .first(&mut conn)
+            .optional()?)
+    }
+
     fn update_password(&self, id: Uuid, hashed_password: &str) -> Result<User> {
         let mut conn = self.pool.get()?;
 

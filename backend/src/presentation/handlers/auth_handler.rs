@@ -13,7 +13,7 @@ use crate::{
 
 /// Nguồn gốc yêu cầu lưu kèm bằng chứng đồng ý: IP (qua proxy thì lấy theo X-Forwarded-For)
 /// và chuỗi User-Agent, cắt bớt để một header bất thường không làm phình bảng.
-fn request_origin(req: &HttpRequest) -> (Option<String>, Option<String>) {
+pub(super) fn request_origin(req: &HttpRequest) -> (Option<String>, Option<String>) {
     let ip = req
         .connection_info()
         .realip_remote_addr()

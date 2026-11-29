@@ -1,4 +1,5 @@
 /** Khởi tạo trang đăng ký: tạo tài khoản chờ xác nhận rồi hướng dẫn mở mail kích hoạt. */
+import { mountGoogleAuth } from '/components/google-auth/google-auth.js';
 import { initAuthPage } from '/utils/auth-page.js';
 import { register, resendVerification } from '/services/api/auth.js';
 import { routes } from '/utils/routes.js';
@@ -88,14 +89,5 @@ initAuthPage({
   },
 });
 
-// CẦN BACKEND: endpoint OAuth Google (ví dụ GET /auth/google chuyển hướng, callback trả token như POST /auth/login)
-// Ghi vào vùng trạng thái riêng dưới nút để không xoá thông báo khác; không gửi form hoặc gọi API.
-// Dùng ?. vì HTML cũ còn trong bộ nhớ đệm có thể chưa có nút hoặc vùng ghi chú này.
-qs('[data-google-auth]')?.addEventListener('click', () => {
-  const note = qs('[data-google-note]');
-  if (!note) {
-    return;
-  }
-  note.textContent = t('Đăng ký bằng Google sắp có.');
-  note.hidden = false;
-});
+// Dùng chung luồng Google và vùng trạng thái riêng của nút.
+mountGoogleAuth({ register: true });

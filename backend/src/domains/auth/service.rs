@@ -254,6 +254,86 @@ impl AuthService {
         Ok((user, token))
     }
 
+    /// Chỉ cấp phiên sau khi OIDC xác minh danh tính Google. Email trùng không tự nối tài khoản.
+    pub fn login_google(
+        &self,
+        subject: &str,
+        email: &str,
+        displayname: &str,
+        consent: Option<ConsentInput>,
+    ) -> Result<(User, String), AuthError> {
+        let user = match self.auth_repo.find_oauth("google", subject)? {
+            Some(user) => user,
+            None => {
+                let consent = consent.ok_or(AuthError::ConsentRequired)?;
+                if !consent.accept_terms || !consent.accept_privacy {
+                    return Err(AuthError::ConsentRequired);
+                }
+                if self.user_repo.find_by_email(email)?.is_some() {
+                    return Err(AuthError::EmailAlreadyExists);
+                }
+                let unique = Uuid::new_v4().simple().to_string();
+                let username = format!("google_{}", &unique[..23]);
+                let name: String = displayname.trim().chars().take(MAX_DISPLAYNAME_CHARS).collect();
+                // Gmail xác nhận quyền sở hữu địa chỉ. Địa chỉ ngoài Gmail đi qua
+                // bước xác nhận email của Etsubi trước khi tài khoản được kích hoạt.
+                let needs_email_verification = !email.to_ascii_lowercase().ends_with("@gmail.com");
+                let now = Utc::now();
+                let new_user = User {
+                    id: Uuid::nil(),
+                    displayname: if name.is_empty() { username.clone() } else { name },
+                    username,
+                    email: email.into(),
+                    institute: None,
+                    address: None,
+                    password: None,
+                    native: "vi".into(),
+                    language: "vi".into(),
+                    avatar_url: None,
+                    bio: None,
+                    role: "user".into(),
+                    status: if needs_email_verification { "pending" } else { "active" }.into(),
+                    created_at: now,
+                    updated_at: now,
+                    muted_until: None,
+                    token_version: 0,
+                    oauth_provider: Some("google".into()),
+                    oauth_subject: Some(subject.into()),
+                    profile_completed_at: None,
+                };
+                let consents = [
+                    (PURPOSE_TERMS, TERMS_VERSION),
+                    (PURPOSE_PERSONAL_DATA, PRIVACY_VERSION),
+                ]
+                .map(|(purpose, version)| NewConsent {
+                    purpose: purpose.into(),
+                    document_version: version.into(),
+                    ip_address: consent.ip_address.clone(),
+                    user_agent: consent.user_agent.clone(),
+                });
+                let created = self.auth_repo.create(&new_user, &consents)?;
+                if needs_email_verification {
+                    self.mail_allowed(&created.email, EMAIL_VERIFY);
+                    self.send_verification(&created, created.created_at)?;
+                }
+                created
+            }
+        };
+        match user.status.as_str() {
+            "active" => {}
+            "banned" => return Err(AuthError::AccountBanned),
+            _ => return Err(AuthError::EmailNotVerified),
+        }
+        let token = create_token(
+            user.id,
+            user.role.clone(),
+            user.token_version,
+            &self.jwt_key,
+            self.jwt_expiry_hours,
+        )?;
+        Ok((user, token))
+    }
+
     pub fn authenticate(&self, token: &str) -> Result<User, AuthError> {
         let claims = crate::infrastructure::helper::auth::jwt::verify_token(token, &self.jwt_key)
             .map_err(|_| AuthError::InvalidToken)?;

@@ -6,6 +6,9 @@ pub fn public(cfg: &mut web::ServiceConfig) {
     cfg.service(presentation::handlers::health_handler::health);
     cfg.service(presentation::handlers::auth_handler::register);
     cfg.service(presentation::handlers::auth_handler::login);
+    cfg.service(presentation::handlers::oauth_handler::start);
+    cfg.service(presentation::handlers::oauth_handler::callback);
+    cfg.service(presentation::handlers::oauth_handler::exchange);
     cfg.service(presentation::handlers::auth_handler::verify_email);
     cfg.service(presentation::handlers::auth_handler::resend_verification);
     cfg.service(presentation::handlers::auth_handler::forgot_password);

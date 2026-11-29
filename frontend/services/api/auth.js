@@ -77,3 +77,13 @@ export function login({ email, password }) {
 export function logout() {
   return request('/auth/logout', { method: 'POST' });
 }
+
+/** Tạo yêu cầu Google với dấu kiểm tra chỉ tab hiện tại đổi được thành phiên. */
+export function beginGoogle(challenge, consent) {
+  return request('/auth/oauth/google', { method: 'POST', body: { challenge, ...consent }, auth: false });
+}
+
+/** Đổi kết quả Google ngắn hạn lấy JWT Etsubi theo hợp đồng đăng nhập sẵn có. */
+export function exchangeGoogle(state, verifier) {
+  return request('/auth/oauth/exchange', { method: 'POST', body: { state, verifier }, auth: false });
+}

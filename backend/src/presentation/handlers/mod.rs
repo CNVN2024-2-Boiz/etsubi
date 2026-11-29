@@ -1,4 +1,5 @@
 pub mod auth_handler;
+pub mod oauth_handler;
 pub mod bookmark_handler;
 pub mod comment_handler;
 pub mod follow_handler;

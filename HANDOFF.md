@@ -438,3 +438,28 @@ The back end will be adjusted to the front end. Every agent adds a row here when
 | Toạ độ bình luận sai phạm vi | POST/PATCH comments | Vĩ độ ngoài -90..90 trả `500` vì lỗi ràng buộc DB; nên trả `400`. FE không gửi giá trị này vì toạ độ lấy từ bản đồ | nên sửa |
 | Batch 9: spoiler bình luận | POST/GET comments | `is_spoiler: boolean`; khi backend có dữ liệu, FE che/blur nội dung mặc định và cung cấp nút "Hiện spoiler" truy cập được bằng bàn phím. Hiện checkbox chỉ ở nháp, không gửi | cần làm |
 | Batch 9: nội dung HTML an toàn | content posts/comments và API dịch | FE lọc b,strong,i,em,u,s,p,br,img (HTTPS, alt, width/height); comment thêm a http/https. Giữ UTF-8 limits 100000/10000 và title 255. Server-side sanitizing không bắt buộc theo Phong | không bắt buộc |
+
+### Google OAuth (nhánh riêng feat/google-oauth)
+
+- Backend: POST /auth/oauth/google, GET /auth/oauth/callback, POST /auth/oauth/exchange. Google là OIDC provider, định danh bằng cặp google + sub, dùng luồng Authorization Code, state, nonce và PKCE.
+- Frontend: Login dùng tài khoản Google đã liên kết. Tạo mới qua Register khi chọn cả Điều khoản và Chính sách riêng tư. Email trùng dùng phương thức đăng nhập cũ, không tự liên kết.
+- Cổng local: frontend 12321, API 11432. Google Web Client callback là http://localhost:11432/api/v1/auth/oauth/callback. APP_BASE_URL là http://localhost:12321 để trả người dùng về Login.
+- Dùng các cột OAuth, transaction consent và JWT hiện có. Trạng thái OAuth chỉ nằm trong bộ nhớ của một tiến trình API. Không đưa JWT vào URL. Cấu hình bí mật đặt ngoài repo.
+- Đã kiểm tra khởi động API trên Debian WSL, Google discovery và URL ủy quyền, state sai hoặc dùng lại, từ chối trao đổi trước callback, lỗi hủy và chuyển từ nút Google đến trang chọn tài khoản. Cần người dùng hoàn tất Google consent và đăng ký để xác minh JWT thật cùng hồ sơ mới.
+
+**Triển khai sau khi duyệt PR.** Site hiện phục vụ API cùng origin tại https://etsubi.net/api/v1.
+Cấu hình đề xuất trên staging dùng chính origin HTTPS được cấp cho staging, thay đổi đồng bộ:
+- `API_BASE=https://<origin>/api/v1`
+- `APP_BASE_URL=https://<origin>`
+- `CORS_ALLOWED_ORIGINS=https://<origin>`
+- `OAUTH_REDIRECT_URI=https://<origin>/api/v1/auth/oauth/callback`
+- `OAUTH_ISSUER_URL=https://accounts.google.com`
+
+Tạo OAuth Web application trong Google Cloud project triển khai của nhóm và đăng ký chính xác
+callback HTTPS. Đặt `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET`, `JWT_KEY` và thông tin DB trong
+cấu hình bí mật trên host. Giữ PostgreSQL ngoài mạng công khai, sao lưu trước khi cập nhật.
+Kiểm tra schema của staging đã có các cột OAuth/consent mà repo đang dùng. Nếu database cũ thiếu
+cột, để người quản trị DB xử lý theo quy trình migration của nhóm. Dùng một instance backend
+cho cả ba route OAuth vì state và kết quả một lần nằm trong bộ nhớ.
+Tài khoản mới dùng địa chỉ ngoài Gmail cần qua email xác nhận hiện có của Etsubi trước khi đăng nhập.
+Kiểm thử luồng đăng ký, đăng nhập lại, hủy và callback trên staging trước khi dùng production.

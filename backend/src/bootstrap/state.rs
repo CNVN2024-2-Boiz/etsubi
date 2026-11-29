@@ -17,6 +17,7 @@ pub struct AppState {
     pub config: Arc<AppConfig>,
     pub pool: DbPool,
     pub auth_service: Arc<AuthService>,
+    pub google_flows: Arc<crate::presentation::handlers::oauth_handler::GoogleFlows>,
     pub user_service: Arc<UserService>,
     pub post_service: Arc<PostService>,
     pub comment_service: Arc<CommentService>,

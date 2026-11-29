@@ -105,6 +105,7 @@ pub fn run_with(config: AppConfig) -> Result<web::Data<AppState>, Box<dyn std::e
         config,
         pool,
         auth_service,
+        google_flows: Arc::default(),
         user_service,
         post_service,
         comment_service,
