@@ -70,9 +70,9 @@ pub async fn summary_post_reactions(
     tag = "reaction",
     params(("post_id" = Uuid, Path, description = "Post ID")),
     responses(
-        (status = 200, description = "My reaction", body = ReactionResponse),
+        (status = 200, description = "My reaction, or JSON null when I have not reacted", body = ReactionResponse),
         (status = 401, description = "Not authenticated"),
-        (status = 404, description = "Not reacted"),
+        (status = 404, description = "Post not available"),
     ),
     security(("bearer_auth" = [])),
 )]

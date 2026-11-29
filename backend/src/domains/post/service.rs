@@ -18,7 +18,6 @@ use crate::{
 pub struct PostService {
     post_repo: Arc<dyn PostRepository>,
     user_repo: Arc<dyn UserRepository>,
-    /// Chống spam: khoảng cách tối thiểu và số bài tối đa mỗi giờ của một người.
     limiter: RateLimiter,
 }
 
@@ -53,7 +52,6 @@ impl PostService {
         if content.len() > 100_000 {
             return Err(PostError::ContentTooLong);
         }
-        // Tính lượt sau khi dữ liệu hợp lệ để lỗi nhập liệu không làm người dùng phải chờ.
         self.limiter
             .acquire(author_id)
             .map_err(|wait| PostError::RateLimited {

@@ -3,11 +3,15 @@ use serde_json::{Value, json};
 use crate::common::{TestServer, TestUser, register_and_login};
 
 fn create_post(user: &TestUser, server: &TestServer) -> String {
+    create_post_with(user, server, "Hello", "world")
+}
+
+fn create_post_with(user: &TestUser, server: &TestServer, title: &str, content: &str) -> String {
     let r = user
         .client
         .post(server.url("/api/v1/posts"))
         .bearer_auth(&user.token)
-        .json(&json!({"title": "Hello", "content": "world"}))
+        .json(&json!({"title": title, "content": content}))
         .send()
         .unwrap();
     assert_eq!(r.status(), 201);
@@ -56,7 +60,12 @@ fn translate_post_without_provider_returns_503() {
 
     let server = TestServer::start();
     let user = register_and_login(&server.base);
-    let post_id = create_post(&user, &server);
+    let post_id = create_post_with(
+        &user,
+        &server,
+        "こんにちは",
+        "今日は東京でとても楽しい一日を過ごしました。",
+    );
 
     let r = user
         .client
@@ -65,4 +74,24 @@ fn translate_post_without_provider_returns_503() {
         .send()
         .unwrap();
     assert_eq!(r.status(), 503);
+}
+
+#[test]
+fn translate_post_same_language_returns_original() {
+    let server = TestServer::start();
+    let user = register_and_login(&server.base);
+    let post_id = create_post_with(
+        &user,
+        &server,
+        "Hello everyone",
+        "I had a wonderful day walking around the old quarter with my friends.",
+    );
+
+    let r = user
+        .client
+        .post(server.url(&format!("/api/v1/posts/{}/translate", post_id)))
+        .bearer_auth(&user.token)
+        .send()
+        .unwrap();
+    assert_eq!(r.status(), 200);
 }

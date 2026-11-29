@@ -16,6 +16,9 @@ pub enum ReactionError {
     #[error("Emoji too long")]
     EmojiTooLong,
 
+    #[error("Emoji is not allowed")]
+    InvalidEmoji,
+
     #[error(transparent)]
     Internal(#[from] anyhow::Error),
 }
@@ -24,7 +27,9 @@ impl ResponseError for ReactionError {
     fn status_code(&self) -> StatusCode {
         match self {
             ReactionError::NotFound | ReactionError::PostUnavailable => StatusCode::NOT_FOUND,
-            ReactionError::EmptyEmoji | ReactionError::EmojiTooLong => StatusCode::BAD_REQUEST,
+            ReactionError::EmptyEmoji
+            | ReactionError::EmojiTooLong
+            | ReactionError::InvalidEmoji => StatusCode::BAD_REQUEST,
             ReactionError::Internal(_) => StatusCode::INTERNAL_SERVER_ERROR,
         }
     }
