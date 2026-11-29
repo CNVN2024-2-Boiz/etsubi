@@ -57,29 +57,22 @@ fn upsert_and_summary() {
 }
 
 #[test]
-fn change_reaction_emoji() {
+fn reacting_twice_keeps_single_reaction() {
     let server = TestServer::start();
     let user = register_and_login(&server.base);
     let post_id = create_post(&user, &server);
 
-    let r = user
-        .client
-        .post(server.url(&format!("/api/v1/posts/{}/reactions", post_id)))
-        .bearer_auth(&user.token)
-        .json(&json!({"emoji": "❤️"}))
-        .send()
-        .unwrap();
-    assert_eq!(r.status(), 200);
-
-    let r = user
-        .client
-        .post(server.url(&format!("/api/v1/posts/{}/reactions", post_id)))
-        .bearer_auth(&user.token)
-        .json(&json!({"emoji": "👍"}))
-        .send()
-        .unwrap();
-    assert_eq!(r.status(), 200);
-    assert_eq!(r.json::<Value>().unwrap()["emoji"], "👍");
+    for _ in 0..2 {
+        let r = user
+            .client
+            .post(server.url(&format!("/api/v1/posts/{}/reactions", post_id)))
+            .bearer_auth(&user.token)
+            .json(&json!({"emoji": "❤️"}))
+            .send()
+            .unwrap();
+        assert_eq!(r.status(), 200);
+        assert_eq!(r.json::<Value>().unwrap()["emoji"], "❤️");
+    }
 
     let r = user
         .client
@@ -88,7 +81,16 @@ fn change_reaction_emoji() {
         .send()
         .unwrap();
     assert_eq!(r.status(), 200);
-    assert_eq!(r.json::<Value>().unwrap()["emoji"], "👍");
+    assert_eq!(r.json::<Value>().unwrap()["emoji"], "❤️");
+
+    let r = user
+        .client
+        .get(server.url(&format!("/api/v1/posts/{}/reactions", post_id)))
+        .send()
+        .unwrap();
+    assert_eq!(r.status(), 200);
+    let list: Vec<Value> = r.json().unwrap();
+    assert_eq!(list.len(), 1);
 }
 
 #[test]
@@ -120,7 +122,8 @@ fn remove_reaction() {
         .bearer_auth(&user.token)
         .send()
         .unwrap();
-    assert_eq!(r.status(), 404);
+    assert_eq!(r.status(), 200);
+    assert!(r.json::<Value>().unwrap().is_null());
 }
 
 #[test]
@@ -142,6 +145,8 @@ fn remove_missing_reaction_returns_404() {
 #[case::empty(      "".to_string(),      400)]
 #[case::whitespace( "   ".to_string(),   400)]
 #[case::too_long(   "x".repeat(33),      400)]
+#[case::not_allowed("👍".to_string(),     400)]
+#[case::plain_text( "x".to_string(),     400)]
 fn emoji_validation(#[case] emoji: String, #[case] expected: u16) {
     let server = TestServer::start();
     let user = register_and_login(&server.base);
@@ -193,7 +198,7 @@ fn list_reactions_on_post() {
     let bob = register_and_login(&server.base);
     let post_id = create_post(&alice, &server);
 
-    for (user, emoji) in [(&alice, "❤️"), (&bob, "👍")] {
+    for (user, emoji) in [(&alice, "❤️"), (&bob, "❤️")] {
         let r = user
             .client
             .post(server.url(&format!("/api/v1/posts/{}/reactions", post_id)))

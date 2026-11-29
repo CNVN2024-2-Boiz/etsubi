@@ -49,7 +49,7 @@ fn full_auth_flow() {
     assert_eq!(me["username"], username);
     assert_eq!(me["role"], "user");
     assert_eq!(me["native"], "vi");
-    assert_eq!(me["language"], "vi");
+    assert_eq!(me["language"], "en");
 
     let r = client
         .post(server.url("/api/v1/auth/logout"))
@@ -69,7 +69,7 @@ fn full_auth_flow() {
 }
 
 #[test]
-fn register_language_defaults_to_native() {
+fn register_stores_native_and_language_separately() {
     let server = TestServer::start();
     let client = reqwest::blocking::Client::new();
     let uid = Uuid::new_v4();
@@ -112,7 +112,7 @@ fn register_language_defaults_to_native() {
     assert_eq!(r.status(), 200);
     let me: Value = r.json().unwrap();
     assert_eq!(me["native"], "ja");
-    assert_eq!(me["language"], "ja");
+    assert_eq!(me["language"], "en");
 
     crate::common::cleanup_user(&email);
 }
