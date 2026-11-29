@@ -1,0 +1,423 @@
+/* ===== Khung trang và cánh hoa ===== */
+
+/* Nền trang sáng như Figma; main làm mốc định vị cho lớp cánh hoa phía sau nội dung. */
+.page--post {
+  background: var(--color-page);
+}
+
+/* Đệm trên 36px tới breadcrumb và 88px dưới cùng trước footer, đo theo khung 1920px. */
+.post-page {
+  position: relative;
+  padding-block: 36px 88px;
+  overflow: hidden;
+}
+
+/* Nội dung nổi trên lớp cánh hoa để cánh hoa không che chữ khi màn hình hẹp. */
+.post-page__inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* Lớp cánh hoa phủ toàn vùng main, không nhận chuột. */
+.post-page__petals {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Mỗi cánh hoa đặt theo tâm trang và góc xoay tĩnh lấy từ token, không có animation. */
+.post-petal {
+  position: absolute;
+  left: calc(50% + var(--petal-x));
+  top: var(--petal-y);
+  transform: rotate(var(--petal-rotate));
+  opacity: .8;
+}
+
+/* Gán toạ độ riêng cho từng cánh hoa (kích thước nằm sẵn trong file SVG). */
+.post-petal--1 { --petal-x: var(--post-petal-1-x); --petal-y: var(--post-petal-1-y); --petal-rotate: var(--post-petal-1-rotate); }
+.post-petal--2 { --petal-x: var(--post-petal-2-x); --petal-y: var(--post-petal-2-y); --petal-rotate: var(--post-petal-2-rotate); }
+.post-petal--3 { --petal-x: var(--post-petal-3-x); --petal-y: var(--post-petal-3-y); --petal-rotate: var(--post-petal-3-rotate); }
+.post-petal--4 { --petal-x: var(--post-petal-4-x); --petal-y: var(--post-petal-4-y); --petal-rotate: var(--post-petal-4-rotate); }
+.post-petal--5 { --petal-x: var(--post-petal-5-x); --petal-y: var(--post-petal-5-y); --petal-rotate: var(--post-petal-5-rotate); }
+.post-petal--6 { --petal-x: var(--post-petal-6-x); --petal-y: var(--post-petal-6-y); --petal-rotate: var(--post-petal-6-rotate); }
+.post-petal--7 { --petal-x: var(--post-petal-7-x); --petal-y: var(--post-petal-7-y); --petal-rotate: var(--post-petal-7-rotate); }
+.post-petal--8 { --petal-x: var(--post-petal-8-x); --petal-y: var(--post-petal-8-y); --petal-rotate: var(--post-petal-8-rotate); }
+.post-petal--9 { --petal-x: var(--post-petal-9-x); --petal-y: var(--post-petal-9-y); --petal-rotate: var(--post-petal-9-rotate); }
+.post-petal--10 { --petal-x: var(--post-petal-10-x); --petal-y: var(--post-petal-10-y); --petal-rotate: var(--post-petal-10-rotate); }
+
+/* ===== Breadcrumb ===== */
+
+/* Breadcrumb 15px chữ muted, mục hiện tại đỏ đậm vừa; cách khung bài 24px. */
+.post-breadcrumb {
+  margin-bottom: var(--space-6);
+  font-size: 15px;
+  line-height: 19px;
+}
+
+/* Danh sách ngang, dấu › chèn bằng CSS để không lặp chữ trong HTML. */
+.post-breadcrumb__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-muted);
+}
+
+/* Dấu phân cách › nằm giữa hai mục, chỉ trang trí nên không đọc thành lời. */
+.post-breadcrumb__list li + li::before {
+  content: '›';
+  margin-right: var(--space-3);
+  color: var(--color-muted);
+}
+
+/* Liên kết Diễn đàn giữ màu muted, gạch chân khi rê chuột để báo có thể bấm. */
+.post-breadcrumb__link {
+  color: var(--color-muted);
+  text-decoration: none;
+}
+
+/* Hover/focus chỉ đổi màu và gạch chân, không dịch chuyển. */
+.post-breadcrumb__link:hover {
+  color: var(--color-red);
+  text-decoration: underline;
+}
+
+/* Tên bài hiện tại: đỏ, đậm vừa, cho phép xuống dòng khi tiêu đề dài. */
+.post-breadcrumb__current {
+  color: var(--color-red);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Thanh chờ của breadcrumb ngắn, cùng chiều cao dòng chữ. */
+.post-breadcrumb__placeholder {
+  display: inline-block;
+  width: 180px;
+  vertical-align: middle;
+}
+
+/* Lỗi trang nằm trên hai cột, cách nội dung 16px. */
+.post-page__error {
+  margin-bottom: var(--space-4);
+}
+
+/* ===== Hai cột ===== */
+
+/* Cột bài viết co giãn, sidebar cố định 403px, khe 40px như Figma. */
+.post-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--post-sidebar-width);
+  align-items: start;
+  gap: var(--post-columns-gap);
+}
+
+/* ===== Khung bài viết ===== */
+
+/* Thẻ kem viền đỏ 1.2px; các khối bên trong cách đều 24px theo đo đạc Figma. */
+.post-article {
+  display: flex;
+  flex-direction: column;
+  gap: var(--post-flow-gap);
+  min-width: 0;
+  padding: var(--post-card-padding-top) var(--post-card-padding-x) var(--post-card-padding-bottom);
+  border: var(--post-card-border) solid var(--color-card-border);
+  border-radius: var(--radius-md);
+  background: var(--color-cream);
+}
+
+/* Hàng tác giả: avatar 56px và khối tên/ngày, khe 14px. */
+.post-author {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Avatar tròn nền chuyển sắc đỏ hồng, chữ đầu tên bằng phông display 20px. */
+.post-author__avatar {
+  display: inline-flex;
+  flex: 0 0 var(--post-avatar-size);
+  align-items: center;
+  justify-content: center;
+  width: var(--post-avatar-size);
+  height: var(--post-avatar-size);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--gradient-avatar);
+  color: var(--color-white);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Ảnh đại diện thật phủ kín khung tròn, không méo. */
+.post-author__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Avatar chờ là hình tròn xám, không có chữ đầu tưởng tượng. */
+.post-author__avatar--placeholder {
+  background: var(--color-placeholder-bar);
+}
+
+/* Khối tên và ngày xếp dọc, khe 4px; co được khi tên dài. */
+.post-author__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* Thanh chờ tên tác giả rộng vừa phải. */
+.post-author__bar {
+  width: 160px;
+}
+
+/* Tên tác giả 18px đậm vừa và cờ quốc gia cách 10px. */
+.post-author__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+/* Hover tên tác giả chỉ đổi màu chữ sang đỏ. */
+.post-author__name:hover {
+  color: var(--color-red);
+}
+
+/* Ngày đăng và thời gian đọc 14px màu muted. */
+.post-author__meta {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+/* Cờ quốc gia giữ đúng tỉ lệ 29 × 20 của Figma, không bị kéo méo. */
+.post-flag {
+  flex: 0 0 auto;
+  width: 29px;
+  height: 20px;
+}
+
+/* Cờ nhỏ hơn trong thẻ "Về tác giả" (26 × 18). */
+.post-flag--sm {
+  width: 26px;
+  height: 18px;
+}
+
+/* Người dùng tiếng Anh không có cờ riêng: nhãn chữ EN viền mảnh theo mô tả component Flag. */
+.post-flag--label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Tiêu đề bài 40px phông display, giãn dòng 1.25, cho phép xuống dòng từ dài. */
+.post-article__title {
+  color: var(--color-text);
+  font-size: 40px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* Thanh chờ tiêu đề cao gần bằng một dòng chữ 40px. */
+.post-article__title-bar {
+  width: 60%;
+  height: 36px;
+}
+
+/* ===== Nút dịch ===== */
+
+/* Hàng nút dịch: nút và dòng trạng thái nằm cạnh nhau, xuống dòng khi hẹp. */
+.post-translate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Nút viền đỏ 1.2px nền kem, icon 18px, chữ 15px đậm vừa màu đỏ (component TranslateButton). */
+.post-translate__button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 10px 18px 10px 16px;
+  border: 1.2px solid var(--color-red);
+  border-radius: var(--radius-md);
+  background: var(--color-cream);
+  color: var(--color-red);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .15s;
+  line-height: 19px;
+}
+
+/* Hover/đang xem bản dịch: nền hồng nhạt, không đổi kích thước. */
+.post-translate__button:hover, .post-translate__button[aria-pressed='true'] {
+  background: var(--color-sakura);
+}
+
+/* Vòng sáng bàn phím chung của hệ thống. */
+.post-translate__button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Khi đang tải hoặc chưa có bài, nút mờ và không nhận nhấn. */
+.post-translate__button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+/* Icon dịch không co lại khi nhãn dài. */
+.post-translate__icon {
+  flex-shrink: 0;
+}
+
+/* Dòng trạng thái dịch nhỏ, màu muted; lỗi đổi sang màu nguy hiểm. */
+.post-translate__status {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+/* Trạng thái lỗi của nút dịch. */
+.post-translate__status.is-error {
+  color: var(--color-danger);
+}
+
+/* ===== Thân bài ===== */
+
+/* Thân bài 18px giãn dòng 1.7; các đoạn cách nhau 24px như các khối trong Figma. */
+.post-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--post-flow-gap);
+  color: var(--color-post-body);
+  font-size: 18px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* Giữ xuống dòng đơn do người viết nhập trong một đoạn. */
+.post-body__paragraph {
+  white-space: pre-line;
+}
+
+/* Khối trích dẫn: nền hồng, vạch đỏ 4px bên trái, chữ nghiêng 18px màu nâu đỏ. */
+.post-body__quote {
+  margin: 0;
+  padding: 20px 26px;
+  border-left: 4px solid var(--color-red);
+  border-radius: var(--radius-md);
+  background: var(--color-post-quote-bg);
+  color: var(--color-post-quote-text);
+  font-style: italic;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+
+/* Nội dung rỗng hoặc lỗi tải hiện chữ muted cỡ nhỏ hơn. */
+.post-body__empty {
+  color: var(--color-muted);
+  font-size: 15px;
+}
+
+/* Đường phân cách 1px màu viền nhạt, bỏ kiểu mặc định của hr. */
+.post-divider {
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--color-border);
+}
+
+/* ===== Nút thao tác ===== */
+
+/* Ba nút pill cách nhau 12px; dòng trạng thái chia sẻ nằm cuối hàng. */
+.post-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Pill nền be nhạt, viền 1px, chữ 15px đậm vừa, icon 20px (component Action Pill). */
+.post-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 10px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-100);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+  line-height: 20px;
+}
+
+/* Hover chỉ đổi màu viền sang đỏ. */
+.post-pill:hover {
+  border-color: var(--color-red);
+}
+
+/* Vòng sáng bàn phím. */
+.post-pill:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Đã thích/đã lưu: viền hồng và chữ đỏ để không chỉ dựa vào màu icon. */
+.post-pill[aria-pressed='true'] {
+  border-color: var(--color-pink-border);
+  color: var(--color-red);
+}
+
+/* Icon tim và bookmark được tô đỏ khi đang bật. */
+.post-pill[aria-pressed='true'] .post-pill__icon {
+  fill: currentColor;
+}
+
+/* Khi chưa tải xong hoặc đang gửi, pill mờ và không nhận nhấn. */
+.post-pill:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+/* Icon pill giữ 20px, theo màu chữ. */
+.post-pill__icon {
+  flex-shrink: 0;
+}
+
+/* Dòng trạng thái thao tác (đã sao chép liên kết, lỗi) nhỏ và muted. */
+.post-actions__status {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+/* Trạng thái lỗi của thao tác. */
+.post-actions__status.is-error {
+  color: var(--color-danger);
+}

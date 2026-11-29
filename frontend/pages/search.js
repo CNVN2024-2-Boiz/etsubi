@@ -1,4 +1,5 @@
 /** Điều phối tìm kiếm đã gửi, URL chia sẻ và tải bổ sung tuần tự qua các service dùng chung. */
+import { renderSearchHeading } from '/pages/search/heading.js';
 import { mountHeader } from '/components/header/header.js';
 import { mountFooter } from '/components/footer/footer.js';
 import { createSearchBar } from '/components/search-bar/search-bar.js';
@@ -11,15 +12,10 @@ import { requireAuth } from '/utils/auth.js';
 import { routes, searchUrl } from '/utils/routes.js';
 import { toVietnameseMessage } from '/utils/errors.js';
 import { el, qs, qsa } from '/utils/dom.js';
-import { wrapJapanese } from '/utils/text.js';
 import { t } from '/utils/i18n.js';
 
 // Giữ riêng trạng thái đã gửi và dữ liệu đã tải; bản nháp chỉ nằm trong search-bar.
 const PAGE_SIZE = 10;
-// Ký tự riêng đánh dấu chỗ chèn phần tử HTML vào giữa câu đã dịch.
-const SLOT = '\uE000';
-const title = qs('[data-search-title]');
-const description = qs('[data-search-description]');
 const results = qs('[data-search-results]');
 const status = qs('[data-search-status]');
 const errorBox = qs('[data-search-error]');
@@ -186,59 +182,6 @@ async function ensureTags() {
   }
 }
 
-/** Cập nhật h1 với số đã tải, không giả định API trả tổng số; dấu cộng báo còn có thể tải trang tiếp. */
-function renderHeading() {
-  const active = Boolean(submitted.q || submitted.tags.length);
-  qs('[data-sort-container]').hidden = !active;
-  qs('[data-search-filters]').hidden = !active;
-  qs('[data-search-heading]').classList.toggle('is-submitted', active);
-  title.replaceChildren();
-  description.replaceChildren();
-  if (!active) {
-    title.append(t('Tìm kiếm trên Etsubi'));
-    description.append(t('Nhập từ khoá hoặc #tag rồi nhấn Enter / bấm “Tìm kiếm”.'));
-    return;
-  }
-  const total = String(posts.length) + (hasMore ? '+' : '');
-  if (loading && !posts.length) {
-    title.append(t('Đang tìm kiếm…'));
-  } else if (submitted.q) {
-    appendSentence(title, t('{count} kết quả cho “{query}”', { count: total, query: SLOT }),
-      el('span', { className: 'search-heading__query' }, wrapJapanese(submitted.q)));
-  } else {
-    appendSentence(title, t('{count} bài viết có tag {tags}', { count: total, tags: SLOT }),
-      el('span', { className: 'search-heading__query' }, submitted.tags.map(prefixedTag).join(', ')));
-  }
-  if (submitted.tags.length) {
-    // Danh sách tag là phần tử riêng nằm giữa câu đã dịch.
-    const tagList = document.createDocumentFragment();
-    for (let index = 0; index < submitted.tags.length; index += 1) {
-      if (index) {
-        tagList.append(' + ');
-      }
-      tagList.append(el('span', { className: 'search-heading__query' }, '#' + submitted.tags[index]));
-    }
-    appendSentence(description, t('Lọc theo {tags} · khớp tất cả tag', { tags: SLOT }), tagList);
-  }
-}
-
-/** Ghép câu đã dịch với một phần tử: chữ trước và sau vị trí SLOT giữ nguyên thứ tự của từng ngôn ngữ. */
-function appendSentence(target, sentence, node) {
-  const [before, after = ''] = sentence.split(SLOT);
-  if (before) {
-    target.append(before);
-  }
-  target.append(node);
-  if (after) {
-    target.append(after);
-  }
-}
-
-/** Thêm dấu thăng khi mô tả danh sách tag trong h1. */
-function prefixedTag(name) {
-  return '#' + name;
-}
-
 /** Chọn nội dung thẻ trống ban đầu hoặc không có kết quả mà không cần sao chép bố cục. */
 function showEmpty(noResults = false) {
   emptyCard.hidden = false;
@@ -392,13 +335,13 @@ async function runSearch(append = false) {
   renderFilters();
   if (!submitted.q && !submitted.tags.length) {
     setLoading(false);
-    renderHeading();
+    renderSearchHeading({ submitted, postCount: posts.length, hasMore, loading });
     showEmpty();
     status.textContent = '';
     return;
   }
   setLoading(true);
-  renderHeading();
+  renderSearchHeading({ submitted, postCount: posts.length, hasMore, loading });
   if (!append) {
     renderSkeletons();
   }
@@ -436,7 +379,7 @@ async function runSearch(append = false) {
     }
     orderPosts();
     setLoading(false);
-    renderHeading();
+    renderSearchHeading({ submitted, postCount: posts.length, hasMore, loading });
     if (!posts.length) {
       showEmpty(true);
     }
@@ -457,7 +400,7 @@ async function runSearch(append = false) {
       results.replaceChildren();
     }
     setLoading(false);
-    renderHeading();
+    renderSearchHeading({ submitted, postCount: posts.length, hasMore, loading });
     qs('[data-error-message]').textContent = toVietnameseMessage(error);
     errorBox.hidden = false;
     status.textContent = t('Không thể tải kết quả tìm kiếm.');
@@ -612,7 +555,7 @@ async function initialize() {
   searchBar.setBusy(true);
   submitted = readUrl();
   searchBar.setState(submitted);
-  renderHeading();
+  renderSearchHeading({ submitted, postCount: posts.length, hasMore, loading });
   renderFilters();
   try {
     await ensureTags();

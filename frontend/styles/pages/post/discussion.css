@@ -1,0 +1,414 @@
+/* ===== Thảo luận ===== */
+
+/* Khối thảo luận: tiêu đề, danh sách, ô viết cách nhau 24px. */
+.post-discussion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--post-flow-gap);
+}
+
+/* Tiêu đề và bộ chọn thứ tự nằm hai đầu một hàng. */
+.post-discussion__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* "Thảo luận (n)" phông display 22px. */
+.post-discussion__title {
+  color: var(--color-text);
+  font-size: 22px;
+  line-height: 31px;
+}
+
+/* Bộ chọn thứ tự trông như chữ "Mới nhất ▾" muted 14px, mũi tên bằng icon SVG. */
+.post-discussion__select {
+  padding: var(--space-1) 22px var(--space-1) var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent url('/assets/icons/chevron-down-muted.svg') no-repeat right center / 16px 16px;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 14px;
+  appearance: none;
+  cursor: pointer;
+}
+
+/* Hover đổi chữ sang màu chính để báo có thể bấm. */
+.post-discussion__select:hover {
+  color: var(--color-text);
+}
+
+/* Vòng sáng bàn phím thay viền mặc định của select. */
+.post-discussion__select:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Hộp danh sách bình luận: nền trang, viền nhạt, bo 6px, đệm 20/22, khe 20px. */
+.post-comments {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px 22px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-page);
+}
+
+/* Bình luận được nhảy tới từ thông báo: nền hồng nhạt tĩnh, không hoạt ảnh; focus do code đặt nên không cần viền. */
+.post-comment__row.is-target {
+  margin: calc(var(--space-2) * -1);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-sakura);
+}
+
+/* Khối bình luận chỉ nhận focus từ code khi nhảy tới, nền hồng đã đánh dấu vị trí nên bỏ cả viền lẫn vòng focus chung. */
+.post-comment:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Đường kẻ giữa hai bình luận gốc (không kẻ trước bình luận đầu tiên). */
+.post-comment + .post-comment {
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+/* Chữ chờ hoặc "chưa có bình luận" trong hộp. */
+.post-comments__note {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+/* Một bình luận: avatar 40px và nội dung, khe 14px. */
+.post-comment__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--post-comment-gap);
+  min-width: 0;
+}
+
+/* Trả lời lùi vào ngang với nội dung bình luận cha (40 + 14px). */
+.post-comment__replies {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  margin-inline-start: calc(var(--post-comment-avatar) + var(--post-comment-gap) - var(--space-4) - 2px);
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--color-sakura-100);
+}
+
+/* Khung soạn của trả lời lồng nằm dưới dòng được bấm trong cùng cột. */
+.post-comment__reply-slot {
+  margin-top: var(--space-3);
+}
+
+/* Cột không có nội dung không được tạo lề dọc hoặc nhận focus. */
+.post-comment__replies[hidden],
+.post-comment__reply-slot[hidden] {
+  display: none;
+}
+
+/* Avatar bình luận 40px, chữ đầu 14px đậm. */
+.post-comment__avatar {
+  flex: 0 0 var(--post-comment-avatar);
+  width: var(--post-comment-avatar);
+  height: var(--post-comment-avatar);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Avatar chờ khi chưa tải được hồ sơ người viết. */
+.post-comment__avatar--placeholder {
+  background: var(--color-placeholder-bar);
+}
+
+/* Nội dung bình luận: hàng tên/thời gian và đoạn văn, khe 6px. */
+.post-comment__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Hàng tên + thời gian bên trái, nút Dịch/Xoá bên phải. */
+.post-comment__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* Tên và thời gian cách nhau 10px. */
+.post-comment__who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Tên người bình luận 15px đậm vừa. */
+.post-comment__name {
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Liên kết tên và avatar dùng cùng màu và gạch dưới khi trỏ hoặc dùng bàn phím. */
+.post-comment__name:is(:hover, :focus-visible),
+.post-comment__avatar:is(:hover, :focus-visible) + .post-comment__content .post-comment__name {
+  color: var(--color-red-dark);
+  text-decoration: underline;
+}
+
+/* Nút trả lời ngắn nằm sát chữ như các thao tác thảo luận phụ. */
+.post-comment__reply {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-transparent);
+  color: var(--color-muted);
+  font: 600 13px var(--font-body);
+}
+
+.post-comment__reply:is(:hover, :focus-visible) { color: var(--color-red); }
+
+/* Khung trả lời gọn có nhãn, phần nhập và hai nút; editor vẫn giữ xử lý HTML an toàn. */
+.post-comment-reply {
+  display: grid;
+  gap: var(--post-reply-gap);
+  padding: var(--space-3) var(--post-comment-gap);
+  border: 1.5px solid var(--color-input-border);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+}
+
+.post-comment-reply:focus-within {
+  border-color: var(--color-red);
+  box-shadow: var(--focus-ring);
+}
+
+.post-comment-reply__label {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 17px;
+}
+
+/* Chuyển vòng focus của editor dùng chung ra viền khung trả lời. */
+.post-comment-reply .rich-editor,
+.post-comment-reply .rich-editor:has(.rich-editor__area:focus-visible) {
+  border: 0;
+  background: var(--color-transparent);
+  box-shadow: none;
+}
+
+/* Ô trả lời giữ thanh công cụ như ô bình luận chính; chỉ ẩn bộ đếm và dòng lỗi rỗng cho gọn. */
+.post-comment-reply .rich-editor__footer,
+.post-comment-reply .field__hint:empty { display: none; }
+
+.post-comment-reply .rich-editor__body,
+.post-comment-reply .rich-editor__area {
+  min-height: 0;
+  padding: 0;
+}
+
+/* Nhãn "Trả lời …" và thanh công cụ chung một hàng; hẹp quá thì thanh công cụ xuống dòng. */
+.post-comment-reply .rich-editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+}
+
+.post-comment-reply .post-comment-reply__label { flex: 1 1 auto; }
+
+.post-comment-reply .rich-editor__tools { flex: 0 1 auto; }
+
+/* Thanh công cụ cạnh nhãn bỏ nền và đường kẻ để không thành một dải riêng. */
+.post-comment-reply .rich-editor__toolbar {
+  min-height: 0;
+  padding: 0;
+  border-bottom: 0;
+  background: var(--color-transparent);
+}
+
+/* Ô nhập chiếm trọn dòng dưới, cách hàng công cụ một khoảng. */
+.post-comment-reply .rich-editor__body {
+  flex: 1 1 100%;
+  padding-top: var(--space-2);
+}
+
+/* Chữ trong editor trả lời cùng cỡ dòng mẫu, nội dung dài tự ngắt trên điện thoại. */
+.post-comment-reply .rich-editor__area {
+  font-size: 15px;
+  line-height: 22px;
+}
+
+/* Nút gọn nằm bên phải, vẫn xuống hàng khi văn bản dịch dài. */
+.post-comment-reply__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.post-comment-reply__actions .btn {
+  min-height: var(--space-7);
+  padding: var(--space-1) var(--space-4);
+  font-size: 13px;
+}
+
+/* Thanh chờ tên khi chưa tải hồ sơ. */
+.post-comment__name-bar {
+  width: 100px;
+}
+
+/* Thời gian 13px muted. */
+.post-comment__time {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+/* Nhóm nút chữ Dịch/Xoá cách nhau 12px. */
+.post-comment__tools {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-3);
+}
+
+/* Nút chữ đỏ 13px không nền (Figma "Dịch"). */
+.post-comment__tool {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-red);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Hover chỉ gạch chân. */
+.post-comment__tool:hover {
+  text-decoration: underline;
+}
+
+/* Vòng sáng bàn phím. */
+.post-comment__tool:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Nút đang gửi yêu cầu mờ đi. */
+.post-comment__tool:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+/* Nút xoá dùng màu muted để ít nổi bật hơn nút Dịch. */
+.post-comment__tool--muted {
+  color: var(--color-muted);
+}
+
+/* Nội dung bình luận 15px giãn dòng 1.6, giữ xuống dòng của người viết. */
+.post-comment__text {
+  color: var(--color-post-body);
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Bình luận đã xoá hiện chữ nghiêng muted. */
+.post-comment__text--deleted {
+  color: var(--color-muted);
+  font-style: italic;
+}
+
+/* Ghi chú nhỏ dưới bình luận (đang xem bản dịch, lỗi dịch). */
+.post-comment__note {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+/* Ghi chú lỗi đổi màu nguy hiểm. */
+.post-comment__note.is-error {
+  color: var(--color-danger);
+}
+
+/* Ô viết và nút Gửi cùng hàng, khe 12px; gợi ý lỗi xuống dòng riêng. */
+.post-comment-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* Ô nhập cao 53px như Figma (component Input). */
+.post-comment-form__input {
+  height: 53px;
+  font-size: 16px;
+}
+
+/* Nút Gửi/Theo dõi cao 50px như Figma: .btn có viền 1px nên đệm dọc 14px + dòng chữ 20px. */
+.post-comment-form__submit, .post-side-author__action {
+  padding-block: 14px;
+  line-height: 20px;
+}
+
+/* Gợi ý dưới ô nhập trải hai cột; rỗng thì không chiếm chỗ. */
+.post-comment-form__hint {
+  grid-column: 1 / -1;
+}
+
+/* Gợi ý rỗng được ẩn để không tạo khoảng trống. */
+.post-comment-form__hint:empty {
+  display: none;
+}
+
+/* Editor mở rộng trải cả hai cột, cùng nút Gửi chuyển vào footer thay vì nhân đôi form. */
+.post-comment-form__expanded { min-width: 0; grid-column: 1 / -1; }
+.post-comment-form[hidden], .post-comment-form__expanded[hidden], .post-comment-form__input[hidden] { display: none; }
+.post-comment-form.is-open { display: block; }
+
+/* Bình luận có body thấp hơn bài viết; phần media nằm trong vùng body và bộ đếm sát footer. */
+.post-comment-form__expanded .rich-editor { border-width: 2px; }
+.post-comment-form__expanded .rich-editor__body { min-height: var(--comment-body-height); }
+.post-comment-form__expanded .rich-editor__area { font-size: 14px; padding-block: var(--space-3); }
+.post-comment-form__expanded .rich-editor__footer { min-height: var(--comment-counter-height); padding-top: 0; }
+.post-comment-form__expanded .place-chip { font-size: var(--rich-counter-size); padding-block: 0; }
+
+/* Thanh gửi nền trang nhạt, checkbox thật ở trái và Huỷ/Đăng ở phải, có thể xuống hàng. */
+.post-comment-editor__footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-height: var(--comment-footer-height); padding: var(--space-2) var(--space-4); border-top: 1px solid var(--color-border); border-radius: 0 0 var(--radius-md) var(--radius-md); background: var(--color-page); }
+.post-comment-editor__spoiler { display: inline-flex; flex: 1; align-items: center; gap: var(--space-2); min-width: 0; color: var(--color-text-body); font-size: var(--rich-chip-size); cursor: pointer; }
+.post-comment-editor__footer .btn { padding: var(--space-3) var(--space-4); }
+
+/* Bản đồ nằm dưới nút mở Maps và có chiều cao đồng bộ khung đã có. */
+.post-map__canvas { height: 100%; }
+.post-map__open { z-index: 1000; }
+
+/* Mobile cho footer thở đủ chỗ và các nút gửi/huỷ rộng cả hàng để dễ chạm. */
+@media (max-width: 600px) {
+  .post-comment-editor__spoiler { flex-basis: 100%; }
+  .post-comment-editor__footer .btn { width: 100%; }
+  .post-comment-editor__footer { padding: var(--space-3); }
+}
+
+/* Thông báo khoá bình luận hoặc bị cấm viết. */
+.post-discussion__notice {
+  font-size: 14px;
+}

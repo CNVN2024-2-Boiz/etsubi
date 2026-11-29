@@ -1,0 +1,304 @@
+/* ===== Sidebar ===== */
+
+/* Bốn thẻ xếp dọc cách nhau 20px, không kéo giãn theo chiều cao bài viết. */
+.post-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--post-side-gap);
+  min-width: 0;
+}
+
+/* Thẻ sidebar: nền kem, viền đỏ 2px, bo 4px, bóng hồng rất nhẹ; dải đỏ cách thân 16px. */
+.post-side-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-bottom: var(--post-side-padding);
+  overflow: hidden;
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-cream);
+  box-shadow: var(--shadow-post-side);
+}
+
+/* Thuộc tính hidden phải thắng display:flex của thẻ. */
+.post-side-card[hidden] {
+  display: none;
+}
+
+/* Dải đỏ đầu thẻ: cổng torii nhỏ và tiêu đề 14px đậm vừa màu kem. */
+.post-side-card__band {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: var(--space-3) 18px;
+  background: var(--color-band-bg);
+  border-bottom: 1px solid var(--color-card-border);
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* Thân thẻ: đệm ngang 22px, các khối cách nhau 14px. */
+.post-side-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding-inline: var(--post-side-padding);
+}
+
+/* Chữ phụ trong thẻ (trạng thái tải, không có dữ liệu). */
+.post-side-card__note {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+/* Tên tác giả 19px đậm và cờ 26 × 18, khe 10px. */
+.post-side-author__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text);
+  font-size: 19px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Giới thiệu tác giả 14px giãn dòng 1.55. */
+.post-side-author__bio {
+  color: var(--color-text-body);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+/* Chưa có giới thiệu: chữ muted nghiêng để phân biệt với nội dung thật. */
+.post-side-author__bio--empty {
+  color: var(--color-muted);
+  font-style: italic;
+}
+
+/* Hai chỉ số cách nhau 36px. */
+.post-side-author__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 36px;
+  margin: 0;
+}
+
+/* Mỗi chỉ số: số lớn ở trên, nhãn ở dưới (dùng dl/dt/dd, đảo thứ tự hiển thị). */
+.post-side-author__stat {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+
+/* Số 20px phông display. */
+.post-side-author__stat dd {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Nhãn 13px muted. */
+.post-side-author__stat dt {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+/* Sidebar bị ẩn khi không tìm thấy bài: hidden phải thắng display:flex. */
+.post-sidebar[hidden] {
+  display: none;
+}
+
+/* ===== Địa điểm văn hoá ===== */
+
+/* Khung bản đồ 182px bo 8px; nút và nhãn nổi phía trên hình minh hoạ. */
+.post-map {
+  position: relative;
+  height: var(--post-map-height);
+  overflow: hidden;
+  border-radius: var(--post-map-radius);
+}
+
+/* Hình bản đồ phủ kín khung, giữ tỉ lệ bằng object-fit để không méo. */
+.post-map__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Nút "Mở trong Maps": nền trắng, viền nhạt, bóng nhỏ, cách góc 10px. */
+.post-map__open {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  box-shadow: var(--shadow-map-button);
+  color: var(--color-red);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* Hover chỉ đổi viền sang đỏ. */
+.post-map__open:hover {
+  border-color: var(--color-red);
+}
+
+/* Nhãn toạ độ góc dưới trái bản đồ: nền kem, chữ đỏ 15px đậm vừa. */
+.post-map__label {
+  position: absolute;
+  left: 14px;
+  bottom: 16px;
+  padding: 5px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--color-post-map-label);
+  color: var(--color-red);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Thông tin địa điểm: tên, địa chỉ, giờ mở cửa, khe 6px. */
+.post-place {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Tên địa điểm 17px đậm. */
+.post-place__name {
+  color: var(--color-text);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* Địa chỉ 14px và giờ mở cửa 13px, muted, giãn dòng 1.5. */
+.post-place__line {
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Dòng giờ mở cửa nhỏ hơn địa chỉ một cỡ. */
+.post-place__line--small {
+  font-size: 13px;
+}
+
+/* Liên kết Google Maps 14px đậm vừa màu đỏ. */
+.post-place__link {
+  color: var(--color-red);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Hover chỉ gạch chân. */
+.post-place__link:hover {
+  text-decoration: underline;
+}
+
+/* ===== Bài viết liên quan ===== */
+
+/* Một bài liên quan: ô kanji 60px bên trái, chữ bên phải, khe 14px. */
+.post-related__item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Ô kanji theo loại tag: nền chuyển sắc hồng, chữ đỏ 22px, chỉ trang trí. */
+.post-related__thumb {
+  display: grid;
+  flex: 0 0 60px;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius-md);
+  background: var(--gradient-suggest-thumb);
+  color: var(--color-red);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* Ô kanji chờ nhạt hơn. */
+.post-related__thumb--placeholder {
+  opacity: .4;
+}
+
+/* Khối chữ: tiêu đề và dòng phụ, khe 4px, co được. */
+.post-related__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* Tiêu đề 14px đậm vừa, tối đa hai dòng. */
+.post-related__title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+/* Hover tiêu đề đổi sang đỏ. */
+.post-related__title:hover {
+  color: var(--color-red);
+}
+
+/* Dòng phụ: số bình luận và tên chủ đề, 12px muted. */
+.post-related__meta {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+/* ===== Chủ đề liên quan ===== */
+
+/* Các tag xuống dòng tự do, khe 8px. */
+.post-topics {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Tag mềm: nền trắng 60%, viền đỏ 35%, chữ đỏ 13px đậm vừa (component Tag trong Figma). */
+.post-topic {
+  display: inline-flex;
+  padding: 5px var(--space-3);
+  border: 1px solid var(--chip-soft-border);
+  border-radius: var(--radius-pill);
+  background: var(--chip-soft-bg);
+  color: var(--color-red);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+/* Hover đổi viền sang đỏ đậm, không dịch chuyển. */
+.post-topic:hover {
+  border-color: var(--color-red);
+}

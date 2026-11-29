@@ -1,0 +1,70 @@
+/* ===== Laptop ≤ 1280px ===== */
+@media (max-width: 1280px) {
+  /* Sidebar thu về 320px, đệm khung bài giảm còn 40px hai bên. */
+  .post-columns {
+    grid-template-columns: minmax(0, 1fr) var(--post-sidebar-laptop);
+    gap: var(--space-6);
+  }
+
+  /* Đệm ngang của khung bài nhỏ lại để cột chữ không quá hẹp. */
+  .post-article {
+    padding-inline: var(--space-8);
+  }
+}
+
+/* ===== Tablet ≤ 960px ===== */
+@media (max-width: 960px) {
+  /* Một cột: sidebar chuyển xuống dưới bài viết. */
+  .post-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Cánh hoa hai bên lề bị ẩn vì không còn lề trống. */
+  .post-page__petals {
+    display: none;
+  }
+}
+
+/* ===== Mobile ≤ 600px ===== */
+@media (max-width: 600px) {
+  /* Đệm trang nhỏ lại, giữ lề 16px của container. */
+  .post-page {
+    padding-block: var(--space-5) var(--space-9);
+  }
+
+  /* Khung bài đệm 20/16px, khe giữa khối 20px. */
+  .post-article {
+    gap: var(--space-5);
+    padding: var(--space-5) var(--space-4) var(--space-6);
+  }
+
+  /* Tiêu đề 28px để không bẻ từng chữ trên màn hình hẹp. */
+  .post-article__title {
+    font-size: 28px;
+  }
+
+  /* Thân bài 16px dễ đọc trên điện thoại. */
+  .post-body {
+    font-size: 16px;
+  }
+
+  /* Khối trích dẫn đệm nhỏ hơn. */
+  .post-body__quote {
+    padding: var(--space-4) var(--space-5);
+  }
+
+  /* Hộp bình luận đệm 16px, giữ cột trả lời thẳng hàng với chữ. */
+  .post-comments {
+    padding: var(--space-4);
+  }
+
+  /* Ô viết và nút Gửi xếp dọc, nút rộng hết khung để dễ chạm. */
+  .post-comment-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Nút Gửi rộng toàn khung trên điện thoại. */
+  .post-comment-form__submit {
+    width: 100%;
+  }
+}
