@@ -57,7 +57,7 @@ fn upsert_and_summary() {
 }
 
 #[test]
-fn change_reaction_emoji() {
+fn repeat_heart_reaction_is_idempotent() {
     let server = TestServer::start();
     let user = register_and_login(&server.base);
     let post_id = create_post(&user, &server);
@@ -75,11 +75,11 @@ fn change_reaction_emoji() {
         .client
         .post(server.url(&format!("/api/v1/posts/{}/reactions", post_id)))
         .bearer_auth(&user.token)
-        .json(&json!({"emoji": "👍"}))
+        .json(&json!({"emoji": "❤️"}))
         .send()
         .unwrap();
     assert_eq!(r.status(), 200);
-    assert_eq!(r.json::<Value>().unwrap()["emoji"], "👍");
+    assert_eq!(r.json::<Value>().unwrap()["emoji"], "❤️");
 
     let r = user
         .client
@@ -88,7 +88,7 @@ fn change_reaction_emoji() {
         .send()
         .unwrap();
     assert_eq!(r.status(), 200);
-    assert_eq!(r.json::<Value>().unwrap()["emoji"], "👍");
+    assert_eq!(r.json::<Value>().unwrap()["emoji"], "❤️");
 }
 
 #[test]
@@ -120,7 +120,8 @@ fn remove_reaction() {
         .bearer_auth(&user.token)
         .send()
         .unwrap();
-    assert_eq!(r.status(), 404);
+    assert_eq!(r.status(), 200);
+    assert!(r.json::<Value>().unwrap().is_null());
 }
 
 #[test]
@@ -193,12 +194,12 @@ fn list_reactions_on_post() {
     let bob = register_and_login(&server.base);
     let post_id = create_post(&alice, &server);
 
-    for (user, emoji) in [(&alice, "❤️"), (&bob, "👍")] {
+    for user in [&alice, &bob] {
         let r = user
             .client
             .post(server.url(&format!("/api/v1/posts/{}/reactions", post_id)))
             .bearer_auth(&user.token)
-            .json(&json!({"emoji": emoji}))
+            .json(&json!({"emoji": "❤️"}))
             .send()
             .unwrap();
         assert_eq!(r.status(), 200);

@@ -7,7 +7,7 @@ fn create_post(user: &TestUser, server: &TestServer) -> String {
         .client
         .post(server.url("/api/v1/posts"))
         .bearer_auth(&user.token)
-        .json(&json!({"title": "Hello", "content": "world"}))
+        .json(&json!({"title": "Lời chào", "content": "Xin chào các bạn. Hôm nay chúng ta cùng học tiếng Việt và tìm hiểu về văn hóa Việt Nam."}))
         .send()
         .unwrap();
     assert_eq!(r.status(), 201);
