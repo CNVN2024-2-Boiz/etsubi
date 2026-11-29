@@ -1,3 +1,15 @@
+## Vòng đời của dữ liệu
+
+```mermaid
+flowchart LR
+    Req(["Client (Request)"]) --> Handler["Handler"]
+    Handler --> Service["Service"]
+    Service --> Repo["Repository"]
+    Repo <--> DB[("PostgreSQL")]
+    Service <-.-> Ext["Dịch vụ ngoài"]
+    Handler --> Res(["Client (Response)"])
+```
+
 ## Quy tắc khi gọi các service
 
 ![](../assets/backend-calling-deps.drawio.png)
